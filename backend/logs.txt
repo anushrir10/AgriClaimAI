@@ -1,0 +1,18 @@
+[2026-03-08T10:33:28.210Z] LOG: --- Server Logging Initialized ---
+[2026-03-08T10:33:28.221Z] LOG: ✅  AgriClaim API running on http://localhost:5000
+[2026-03-08T10:35:38.463Z] LOG: --- New Claim Submission ---
+[2026-03-08T10:35:38.472Z] ERR: TypeError: Cannot convert object to primitive value
+    at Array.join (<anonymous>)
+    at console.log (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\server.js:20:58)
+    at C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\server.js:85:11
+    at Layer.handle [as handle_request] (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\express\lib\router\route.js:149:13)
+    at done (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\multer\lib\make-middleware.js:47:7)
+    at indicateDone (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\multer\lib\make-middleware.js:51:68)
+    at C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\multer\lib\make-middleware.js:157:11
+    at WriteStream.<anonymous> (C:\Users\Admin\OneDrive\Desktop\AgriClaim-AI\backend\node_modules\multer\storage\disk.js:43:9)
+    at WriteStream.emit (node:events:520:22)
+[2026-03-08T10:36:40.009Z] LOG: --- Server Logging Initialized ---
+[2026-03-08T10:36:40.018Z] LOG: ✅  AgriClaim API running on http://localhost:5000
+[2026-03-08T10:36:51.130Z] LOG: --- Server Logging Initialized ---
+[2026-03-08T10:36:51.140Z] LOG: ✅  AgriClaim API running on http://localhost:5000
