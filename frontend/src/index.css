@@ -1,10 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
 
 body {
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Nunito', 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif;
   background-color: var(--bg-main);
   color: var(--text-main);
-  line-height: 1.6;
+  line-height: 1.7;
+}
+
+/* Ensure Tamil and Hindi text line-height is comfortable */
+[lang="ta"], .lang-ta { font-family: 'Noto Sans Tamil', 'Nunito', sans-serif; line-height: 1.9; }
+[lang="hi"], .lang-hi { font-family: 'Noto Sans Devanagari', 'Nunito', sans-serif; line-height: 1.9; }
+
+/* Slightly larger base font for Indic scripts on mobile */
+@media (max-width: 768px) {
+  body { font-size: 0.97rem; }
 }
 
 :root {

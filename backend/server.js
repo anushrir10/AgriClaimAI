@@ -16,9 +16,8 @@ const logStream = fs.createWriteStream(logFile, { flags: 'a' });
 const originalLog = console.log;
 const originalError = console.error;
 
-const formatArgs = (args) => {
-  return args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ');
-};
+const formatArgs = (args) =>
+  args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ');
 
 console.log = (...args) => {
   const msg = `[${new Date().toISOString()}] LOG: ${formatArgs(args)}\n`;
@@ -56,9 +55,10 @@ const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 let claims = [];
 const imageHashes = new Map(); // hash -> claimId
 
-// ── AI Simulation ───────────────────────────────────────────────────────────
+// ── AI Simulation Data ──────────────────────────────────────────────────────
 const DAMAGE_TYPES = ['Pest Attack', 'Flood Damage', 'Drought Stress', 'Disease'];
-const SEVERITIES = ['Low', 'Medium', 'High'];
+const SEVERITIES   = ['Low', 'Medium', 'High'];
+
 const CAUSES = {
   'Pest Attack':    'Infestation by insects such as aphids, stem borers or whiteflies causing tissue damage.',
   'Flood Damage':   'Waterlogging due to excess rainfall leading to root asphyxiation and nutrient leaching.',
@@ -66,13 +66,121 @@ const CAUSES = {
   'Disease':        'Fungal or bacterial pathogen infection causing lesions, blight, or rot.',
 };
 
-function simulateAI() {
+// Risk level: severity + damage-type penalty
+const RISK_LEVEL = {
+  Low:    { 'Pest Attack': 'Medium Risk', 'Flood Damage': 'Medium Risk', 'Drought Stress': 'Low Risk',    'Disease': 'Low Risk'    },
+  Medium: { 'Pest Attack': 'High Risk',   'Flood Damage': 'High Risk',   'Drought Stress': 'Medium Risk', 'Disease': 'Medium Risk' },
+  High:   { 'Pest Attack': 'High Risk',   'Flood Damage': 'High Risk',   'Drought Stress': 'High Risk',   'Disease': 'High Risk'   },
+};
+
+const RISK_REASON = {
+  'Low Risk':    'Minor crop stress detected. Damage appears limited and manageable with timely intervention.',
+  'Medium Risk': 'Moderate crop damage detected. Financial impact is possible if not addressed promptly.',
+  'High Risk':   'Severe crop damage detected. Significant financial loss is likely without immediate assistance.',
+};
+
+const PREVENTIVE_SUGGESTIONS = {
+  'Flood Damage': [
+    'Improve drainage channels and bunds around your crop fields.',
+    'Consider flood-resistant crop varieties for the next season.',
+    'Monitor rainfall forecasts and prepare water diversion systems.',
+    'Elevate seedbeds where possible to reduce waterlogging.',
+  ],
+  'Drought Stress': [
+    'Install drip or sprinkler irrigation systems to conserve water.',
+    'Sow drought-resistant and short-duration crop varieties.',
+    'Use mulching to retain soil moisture around the crop base.',
+    'Monitor soil moisture levels regularly and irrigate in early morning.',
+  ],
+  'Pest Attack': [
+    'Apply integrated pest management (IPM) techniques immediately.',
+    'Regularly inspect crop leaves and stems for early pest signs.',
+    'Use bio-pesticides as a first line of eco-friendly defence.',
+    'Practice crop rotation to reduce pest carryover between seasons.',
+  ],
+  'Disease': [
+    'Use certified disease-resistant seeds for future planting.',
+    'Remove and destroy infected plants to prevent further spreading.',
+    'Apply appropriate fungicide or bactericide as recommended.',
+    'Ensure proper spacing between plants for adequate air circulation.',
+  ],
+};
+
+// Climate risk simulated from lat/lng (null-safe)
+function simulateClimateRisk(lat, lng) {
+  if (!lat || !lng) {
+    return {
+      zone: 'General Agricultural Zone',
+      message: 'No GPS location provided. Climate risk assessment unavailable.',
+      indicator: 'Unknown',
+    };
+  }
+  // India approximate zones (lat-based simulation)
+  if (lat >= 20 && lat <= 25 && lng >= 80 && lng <= 90) {
+    return {
+      zone: 'Eastern Flood-Prone Zone',
+      message: 'Your farm is located in a region prone to seasonal flooding and water-logging.',
+      indicator: 'High Flood Risk',
+    };
+  } else if (lat >= 15 && lat < 20 && lng >= 73 && lng <= 80) {
+    return {
+      zone: 'Deccan Plateau – Drought Sensitive Region',
+      message: 'Your farm is in a drought-sensitive region with below-average annual rainfall.',
+      indicator: 'High Drought Risk',
+    };
+  } else if (lat >= 8 && lat < 15 && lng >= 76 && lng <= 80) {
+    return {
+      zone: 'South India – Heavy Rainfall Zone',
+      message: 'Your region receives heavy seasonal rainfall. Risk of flooding during monsoon periods.',
+      indicator: 'Moderate Flood Risk',
+    };
+  } else if (lat >= 25 && lat < 32 && lng >= 73 && lng <= 80) {
+    return {
+      zone: 'North-West Arid Zone',
+      message: 'Semi-arid conditions detected. Your region is vulnerable to drought and heat stress.',
+      indicator: 'High Drought Risk',
+    };
+  } else {
+    return {
+      zone: 'Mixed Agricultural Zone',
+      message: 'Your region has moderate seasonal variation. Standard crop management practices recommended.',
+      indicator: 'Moderate Risk',
+    };
+  }
+}
+
+const FINANCIAL_IMPACT = {
+  Low: {
+    estimate: 'Minor financial impact expected. Crop yield reduction of up to 15% is possible.',
+    recommendation: 'Standard crop recovery practices should minimize income loss this season.',
+  },
+  Medium: {
+    estimate: 'Moderate financial impact expected. Crop yield reduction of 20–50% is likely.',
+    recommendation: 'Consider applying for partial crop insurance payout and replanting where possible.',
+  },
+  High: {
+    estimate: 'Significant financial impact expected. Crop yield reduction of over 50% is likely.',
+    recommendation: 'Priority insurance claim recommended. Consider renewing full coverage for the upcoming season.',
+  },
+};
+
+// ── AI Simulation Function ───────────────────────────────────────────────────
+function simulateAI(lat, lng, farmerName) {
   const damageType = DAMAGE_TYPES[Math.floor(Math.random() * DAMAGE_TYPES.length)];
+  const severity   = SEVERITIES[Math.floor(Math.random() * SEVERITIES.length)];
+  const riskLevel  = RISK_LEVEL[severity][damageType];
+  const climateRisk = simulateClimateRisk(lat, lng);
+
   return {
     damageType,
-    possibleCause: CAUSES[damageType],
-    confidenceScore: Math.floor(Math.random() * 16) + 80, // 80–95
-    severity: SEVERITIES[Math.floor(Math.random() * SEVERITIES.length)],
+    possibleCause:           CAUSES[damageType],
+    confidenceScore:         Math.floor(Math.random() * 16) + 80, // 80–95
+    severity,
+    riskLevel,
+    riskReason:              RISK_REASON[riskLevel],
+    preventiveSuggestions:   PREVENTIVE_SUGGESTIONS[damageType],
+    climateRisk,
+    financialImpact:         FINANCIAL_IMPACT[severity],
   };
 }
 
@@ -104,28 +212,28 @@ app.post('/api/claims', upload.array('images', 5), (req, res) => {
       duplicateClaimId = imageHashes.get(hash);
     }
 
-    const aiResult = simulateAI();
+    const lat = latitude ? parseFloat(latitude) : null;
+    const lng = longitude ? parseFloat(longitude) : null;
+    const aiResult = simulateAI(lat, lng, farmerName);
+
     const claim = {
       id: uuidv4(),
       farmerName,
       cropType,
       notes: notes || '',
-      location: {
-        lat: latitude ? parseFloat(latitude) : null,
-        lng: longitude ? parseFloat(longitude) : null
-      },
-      imageUrls: req.files.map(f => `/uploads/${f.filename}`),
-      imageFilenames: req.files.map(f => f.filename),
+      location: { lat, lng },
+      imageUrls:       req.files.map(f => `/uploads/${f.filename}`),
+      imageFilenames:  req.files.map(f => f.filename),
       ...aiResult,
       status: 'Pending Review',
       isFraud,
       duplicateClaimId,
       submittedAt: new Date().toISOString(),
       timeline: [
-        { step: 'Submitted',       completedAt: new Date().toISOString() },
-        { step: 'AI Verified',     completedAt: new Date().toISOString() },
-        { step: 'Officer Review',  completedAt: null },
-        { step: 'Approved',        completedAt: null },
+        { step: 'Submitted',      completedAt: new Date().toISOString() },
+        { step: 'AI Verified',    completedAt: new Date().toISOString() },
+        { step: 'Officer Review', completedAt: null },
+        { step: 'Approved',       completedAt: null },
       ],
     };
 
@@ -156,7 +264,7 @@ app.put('/api/claims/:id/status', (req, res) => {
   const claim = claims.find(c => c.id === req.params.id);
   if (!claim) return res.status(404).json({ error: 'Claim not found.' });
 
-  const { status } = req.body; // 'Approved' | 'Rejected'
+  const { status } = req.body;
   if (!['Approved', 'Rejected'].includes(status)) {
     return res.status(400).json({ error: 'Status must be Approved or Rejected.' });
   }
@@ -164,7 +272,6 @@ app.put('/api/claims/:id/status', (req, res) => {
   claim.status = status;
   const now = new Date().toISOString();
 
-  // Update timeline
   const reviewStep = claim.timeline.find(t => t.step === 'Officer Review');
   if (reviewStep) reviewStep.completedAt = now;
 

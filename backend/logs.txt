@@ -16,3 +16,36 @@
 [2026-03-08T10:36:40.018Z] LOG: ✅  AgriClaim API running on http://localhost:5000
 [2026-03-08T10:36:51.130Z] LOG: --- Server Logging Initialized ---
 [2026-03-08T10:36:51.140Z] LOG: ✅  AgriClaim API running on http://localhost:5000
+[2026-03-11T07:24:51.611Z] LOG: --- Server Logging Initialized ---
+[2026-03-11T07:24:51.618Z] LOG: ✅  AgriClaim API running on http://localhost:5000
+[2026-03-11T07:26:19.774Z] LOG: --- New Claim Submission ---
+[2026-03-11T07:26:19.775Z] LOG: Body: {
+  "farmerName": "Anushri",
+  "cropType": "Rice",
+  "notes": "",
+  "latitude": "13.026802",
+  "longitude": "80.017393"
+}
+[2026-03-11T07:26:19.775Z] LOG: Files: 1
+[2026-03-11T08:00:28.095Z] LOG: --- New Claim Submission ---
+[2026-03-11T08:00:28.095Z] LOG: Body: {
+  "farmerName": "ANu",
+  "cropType": "Rice",
+  "notes": "",
+  "latitude": "13.0013",
+  "longitude": "80.2678"
+}
+[2026-03-11T08:00:28.096Z] LOG: Files: 1
+[2026-03-11T08:05:23.373Z] LOG: --- Server Logging Initialized ---
+[2026-03-11T08:05:23.380Z] LOG: ✅  AgriClaim API running on http://localhost:5000
+[2026-03-11T08:41:33.902Z] LOG: --- New Claim Submission ---
+[2026-03-11T08:41:33.902Z] LOG: Body: {
+  "farmerName": "Adi",
+  "cropType": "Rice",
+  "notes": "",
+  "latitude": "13.0013",
+  "longitude": "80.2678"
+}
+[2026-03-11T08:41:33.904Z] LOG: Files: 1
+[2026-03-11T08:47:10.535Z] LOG: --- Server Logging Initialized ---
+[2026-03-11T08:47:10.545Z] LOG: ✅  AgriClaim API running on http://localhost:5000
